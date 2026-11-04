@@ -15,7 +15,7 @@
   <requires>
     <list>
       <item><c>uv</c>, which installs <c>lxml</c> for the script in an isolated environment.</item>
-      <item>A browser with network access for the Mermaid diagrams of the HTML view, loaded from jsdelivr.</item>
+      <item>Node.js (<c>npx</c>) to render documents with Mermaid diagrams: <c>render</c> converts each diagram to SVG with mermaid-cli.</item>
     </list>
   </requires>
 
@@ -106,8 +106,7 @@ flowchart LR
   </rules>
 
   <limits>
-    <limit source="scripts/xmldocs.py">The script does not detect Mermaid syntax errors: Mermaid runs in the browser. A diagram is checked by opening the HTML.</limit>
-    <limit>The side panel of the desktop app may show a local HTML file as a static snapshot. Mermaid does not run there and the diagram stays as source.</limit>
+    <limit source="scripts/xmldocs.py"><c>check</c> does not detect Mermaid syntax errors. <c>render</c> does, because mermaid-cli fails on them.</limit>
     <limit source="schema/base.xsd">XSD 1.0 has no assertions. Rules between attributes are in Schematron (<c>schema/rules.sch</c>).</limit>
     <limit>In the chat, links between documents cannot be followed. The Markdown view shows an internal reference as text followed by <c>(→ id)</c>.</limit>
     <limit source="xslt/labels.xsl">The fixed labels of the views are in English only. A per-language file that redefines them is planned, not written.</limit>

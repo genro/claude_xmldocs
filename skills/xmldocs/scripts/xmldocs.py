@@ -20,14 +20,19 @@ one block per diagram, to be shown with references/mermaid-widget.html.
 
 `render` writes <name>.html and <name>.md next to <name>.xml. Both start
 with a comment saying they are generated. A directory means every *.xml
-below it.
+below it. Mermaid diagrams are converted to SVG with mermaid-cli (npx),
+once with a light theme and once with a dark one, so the HTML draws them
+without JavaScript or network access.
 """
 from __future__ import annotations
 
 import argparse
+import html
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from lxml import etree, isoschematron
@@ -39,6 +44,14 @@ XSLT_DIR = SKILL_DIR / "xslt"
 # Types that must never reach the repository: they live under a git-ignored
 # folder (temp/xmldocs/<type>/ by convention). Everything else is committed.
 PRIVATE_TYPES = {"plan", "handoff", "note"}
+
+MERMAID_CLI = "@mermaid-js/mermaid-cli@11.17.0"
+
+# The view class of each SVG -> the Mermaid theme it is drawn with.
+MERMAID_THEMES = {"diagram-light": "neutral", "diagram-dark": "dark"}
+
+# A diagram as written by base.xsl: its Mermaid source, HTML-escaped.
+MERMAID_PRE = re.compile(r'<pre class="mermaid">(.*?)</pre>', re.DOTALL)
 
 
 # Executable content inside an <embed>: script tags, on* handlers, javascript: URLs.
@@ -107,6 +120,39 @@ def render(tree: etree._ElementTree) -> str:
     kind = doc_type(tree)
     transform = etree.XSLT(etree.parse(str(XSLT_DIR / f"{kind}.xsl")))
     return str(transform(tree))
+
+
+def mermaid_svg(source: str, theme: str, svg_id: str) -> str:
+    """Draw one Mermaid source as SVG with mermaid-cli."""
+    with tempfile.TemporaryDirectory() as tmp:
+        source_file, svg_file = Path(tmp) / "diagram.mmd", Path(tmp) / "diagram.svg"
+        source_file.write_text(source, encoding="utf-8")
+        run = subprocess.run(["npx", "--yes", MERMAID_CLI, "--quiet",
+                              "--input", str(source_file), "--output", str(svg_file),
+                              "--theme", theme, "--backgroundColor", "transparent",
+                              "--svgId", svg_id],
+                             capture_output=True, text=True)
+        if run.returncode != 0:
+            raise SystemExit(f"mermaid-cli failed on diagram {svg_id}:\n{run.stderr.strip()}")
+        return svg_file.read_text(encoding="utf-8")
+
+
+def inline_diagrams(page: str) -> str:
+    """Replace every Mermaid source in the page with its light and dark SVG."""
+    if not MERMAID_PRE.search(page):
+        return page
+    if shutil.which("npx") is None:
+        raise SystemExit("rendering Mermaid diagrams needs npx (Node.js); install Node.js")
+    count = 0
+
+    def draw(match: re.Match) -> str:
+        nonlocal count
+        count += 1
+        source = html.unescape(match.group(1))
+        return "".join(f'<div class="{view}">{mermaid_svg(source, theme, f"diagram-{count}-{theme}")}</div>'
+                       for view, theme in MERMAID_THEMES.items())
+
+    return MERMAID_PRE.sub(draw, page)
 
 
 def outputs(source: Path) -> tuple[Path, Path]:
@@ -187,7 +233,7 @@ def main() -> int:
             print(f"{source}: valid <{tree.getroot().tag}>")
             continue
         html_file, md_file = outputs(source)
-        doctype, _, page = render(tree).partition("\n")
+        doctype, _, page = inline_diagrams(render(tree)).partition("\n")
         html_file.write_text(f"{doctype}\n{generated_note(source)}\n{page}", encoding="utf-8")
         md_file.write_text(f"{generated_note(source)}\n\n{markdown(tree)}", encoding="utf-8")
         print(f"{source} -> {html_file.name}, {md_file.name}")

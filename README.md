@@ -91,16 +91,16 @@ Every element of the vocabulary:
 
 ## Known limits
 
-- The script does not detect Mermaid syntax errors; check the HTML in a browser.
+- `check` does not detect Mermaid syntax errors; `render` does, because
+  mermaid-cli fails on them.
 - The Claude Code chat does not draw ` ```mermaid ` blocks; diagrams are shown
   with an inline HTML widget (`references/mermaid-widget.html`).
-- The desktop app's side panel may show a local HTML as a static snapshot,
-  where Mermaid does not run.
 - Links between documents cannot be followed in the chat.
 - XSD 1.0 and XSLT 1.0 only, through lxml.
 - The view labels are English only; a per-language override is planned.
 - Embed content is not validated: broken HTML breaks the page.
-- The HTML loads Mermaid from jsdelivr: diagrams need network access.
+- Rendering a document with diagrams needs Node.js (`npx`) and, on the first
+  run, network access to download mermaid-cli.
 - The vocabulary is small and will change with use. It is not a standard like
   DITA or DocBook.
 

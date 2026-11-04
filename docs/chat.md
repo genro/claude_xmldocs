@@ -28,13 +28,11 @@ dark mode, participant boxes have unreadable text until `actorBkg` and
 
 ## Diagrams in the HTML view
 
-The HTML view loads Mermaid from jsdelivr and draws the diagrams in the
-browser, following light or dark mode. The script cannot detect Mermaid
-syntax errors: open the HTML to check a diagram.
-
-The side panel of the Claude desktop app may show a local HTML file as a
-static snapshot, where Mermaid does not run. Serve the file over a local HTTP
-server instead.
+`render` converts each Mermaid diagram to SVG with mermaid-cli (`npx`), once
+with a light theme and once with a dark one. The HTML holds both and shows the
+one matching light or dark mode. It has no script and needs no network, so the
+diagrams also appear where JavaScript does not run, as in the side panel of the
+Claude desktop app. A Mermaid syntax error makes `render` fail.
 
 ## On GitHub
 

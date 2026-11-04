@@ -6,7 +6,8 @@
 - [`uv`](https://docs.astral.sh/uv/). The script declares its dependency
   (`lxml`) inline, and `uv run --script` installs it in an isolated
   environment.
-- A browser with network access, to see the Mermaid diagrams of the HTML view.
+- Node.js (`npx`), only to render documents with Mermaid diagrams. `render`
+  converts each diagram to SVG with mermaid-cli; the first run downloads it.
 
 ## Install the plugin
 

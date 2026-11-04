@@ -35,13 +35,6 @@
           </header>
           <xsl:copy-of select="$body"/>
         </main>
-        <xsl:if test="//diagram[@kind='mermaid']">
-          <script type="module">
-import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral' });
-          </script>
-        </xsl:if>
       </body>
     </html>
   </xsl:template>
@@ -283,6 +276,14 @@ figure.embed figcaption { font-size: 0.85rem; color: var(--muted); text-align: c
 figure.embed svg { max-width: 100%; height: auto; }
 .tag-script { color: var(--bad); }
 figure.diagram figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 8px; }
+figure.diagram svg { max-width: 100%; height: auto; }
+.diagram-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .diagram-light { display: none; }
+  :root:not([data-theme="light"]) .diagram-dark { display: block; }
+}
+:root[data-theme="dark"] .diagram-light { display: none; }
+:root[data-theme="dark"] .diagram-dark { display: block; }
 .doc-type { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; color: var(--muted); }
 .doc-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 0.9rem; }
 .muted { color: var(--muted); font-size: 0.9em; }

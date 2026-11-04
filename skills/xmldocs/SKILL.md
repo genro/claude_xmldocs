@@ -114,9 +114,9 @@ path: when the path does not exist, uv falls back to the enclosing project, and 
    or the XPath.
 3. `uv run --script <skill>/scripts/xmldocs.py render xmldocs temp/xmldocs` — writes
    `<name>.html` and `<name>.md` beside every source. A single file works too.
-4. If the document has a `diagram`, open the HTML through a local HTTP server
-   and check the diagram rendered: Mermaid runs in the browser, so the script
-   cannot detect a Mermaid syntax error.
+   Each Mermaid `diagram` becomes two inline SVGs (light and dark theme) drawn
+   by mermaid-cli through `npx`: the HTML has no script and needs no network.
+   `render` needs Node.js for this, and fails on a Mermaid syntax error.
 
 ## Showing a document in the chat
 

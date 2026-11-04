@@ -20,7 +20,7 @@ It tries a middle way. The information stays in typed XML, where it is more stru
 ### Requirements
 
 - `uv`, which installs `lxml` for the script in an isolated environment.
-- A browser with network access for the Mermaid diagrams of the HTML view, loaded from jsdelivr.
+- Node.js (`npx`) to render documents with Mermaid diagrams: `render` converts each diagram to SVG with mermaid-cli.
 
 #### 1. Understand why the source is XML
 
@@ -126,8 +126,7 @@ flowchart LR
 
 ### Current limits
 
-- The script does not detect Mermaid syntax errors: Mermaid runs in the browser. A diagram is checked by opening the HTML. · `scripts/xmldocs.py`
-- The side panel of the desktop app may show a local HTML file as a static snapshot. Mermaid does not run there and the diagram stays as source.
+- `check` does not detect Mermaid syntax errors. `render` does, because mermaid-cli fails on them. · `scripts/xmldocs.py`
 - XSD 1.0 has no assertions. Rules between attributes are in Schematron (`schema/rules.sch`). · `schema/base.xsd`
 - In the chat, links between documents cannot be followed. The Markdown view shows an internal reference as text followed by `(→ id)`.
 - The fixed labels of the views are in English only. A per-language file that redefines them is planned, not written. · `xslt/labels.xsl`
