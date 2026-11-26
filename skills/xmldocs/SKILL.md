@@ -97,6 +97,11 @@ for another document).
 - A booklet holds no open design discussion. Put it in a proposal and point to
   it with one `decision status="open"` plus `related`.
 - Write content in the document `lang`; element and attribute names stay English.
+- English content follows ASD-STE100 Simplified Technical English. Max 20 words
+  per sentence in procedures (`step`) and 25 elsewhere. One instruction per
+  sentence, imperative in procedures, active voice, no -ing forms as verbs or
+  adjectives, max 6 sentences per paragraph. Common words follow the STE
+  dictionary; technical names and verbs come from the code unchanged.
 - Do not add elements or attributes outside the schema. If a document needs a
   new element, propose the schema change to the user first.
 
